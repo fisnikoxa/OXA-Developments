@@ -24,7 +24,7 @@ const restartOnPageChange: Plugin = {
   name: "restart-on-page-change",
   apply: "serve",
   configureServer(server) {
-    const watched = ["games.ts", "pages.ts"].map((f) => path.resolve(__dirname, "src", f));
+    const watched = ["games.ts", "pages.ts", "auto.json"].map((f) => path.resolve(__dirname, "src", f));
     server.watcher.add(watched);
     server.watcher.on("change", (f) => {
       if (watched.includes(path.resolve(f))) server.restart();

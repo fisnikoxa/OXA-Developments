@@ -5,7 +5,14 @@ Plain HTML pages written by Vite. No framework.
 - `npm install`, then `npm run dev` to see the site at http://localhost:8080
 - `npm run build` writes the finished site to `dist`
 
-## Add or change a game
+## New games add themselves
+
+A few times a day GitHub runs `scripts/new-games.mjs`. It looks at OXA's App Store page and adds what is new:
+a page for a new game, made from its App Store text and pictures, or the store link for a "Coming soon" game.
+It finds Google Play versions too, as long as the package name is the same as on the App Store.
+To run it right away: GitHub, Actions, New games, Run workflow. What it added is in `src/auto.json`.
+
+## Add or change a game by hand
 
 Everything about a game is one entry in `src/games.ts`. Put its pictures in `public/art`:
 

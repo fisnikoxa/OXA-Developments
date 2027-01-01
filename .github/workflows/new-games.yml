@@ -1,0 +1,40 @@
+name: New games
+# Adds games from OXA's App Store page to the website. See scripts/new-games.mjs.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: new-games
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund sharp@0.34
+      - id: look
+        run: node scripts/new-games.mjs
+      # Nothing goes live unless the whole site still builds
+      - if: steps.look.outputs.news != ''
+        run: npm run check && npm run build
+      - if: steps.look.outputs.news != ''
+        env:
+          NEWS: ${{ steps.look.outputs.news }}
+        run: |
+          git config user.name "OXA website"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/auto.json public/art
+          git commit -m "Games: $NEWS"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
+      # GitHub switches a timer off after 60 quiet days. This keeps it on.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/new-games.yml/enable"

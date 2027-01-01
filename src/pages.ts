@@ -12,6 +12,9 @@ const art = (name: string, alt: string, size: [number, number], extra = "") =>
 /** Real footage of a game or app. It loads and plays only while it is on screen (see main.ts). */
 const clip = (name: string, label: string) =>
   `<video class="clip" muted loop playsinline preload="none" data-poster="/video/${name}.webp" data-src="/video/${name}.mp4" width="480" height="1040" aria-label="${esc(label)}"></video>`;
+/** The game on a phone: its video, or the first screenshot while there is none. */
+const play = (g: Game) =>
+  g.video === false ? `<img class="clip" src="/art/${g.slug}-${g.tileShot}.webp" alt="${esc(g.name)} on a phone" width="640" height="1390" loading="lazy">` : clip(g.slug, `${g.name} on a phone`);
 const shot = (g: Game, n: number, extra = "") => art(`${g.slug}-${n}`, `${g.name} screenshot`, [640, 1390], extra);
 const colors = (g: Game) => `style="--c:${g.color};--on:${g.ink}"`;
 
@@ -166,7 +169,7 @@ const where = (g: Game) => (g.appStore && g.googlePlay ? "iPhone, iPad and Andro
 /** A tile in the game's own colours, with a phone leaning in from the corner. */
 const tile = (g: Game) => `<li class="tile" ${colors(g)}>
   <div class="words"><h3><a href="/${g.slug}/">${esc(g.name)}</a></h3><p>${esc(g.line)}</p><p class="meta">${where(g)}</p></div>
-  <div class="phone">${clip(g.slug, `${g.name} on a phone`)}</div>
+  <div class="phone">${play(g)}</div>
 </li>`;
 
 /** A smaller tile for games that aren't out yet. */
@@ -260,7 +263,7 @@ const slide = (g: Game) => `<li class="slide" id="play-${g.slug}" data-c="${g.co
     <p class="row"><a class="btn" href="/${g.slug}/">See the game</a>${isOut(g) ? "" : `<span class="tag">Coming soon</span>`}</p>
     ${isOut(g) ? `<p class="meta">Out now for ${where(g)}</p>` : ""}
   </div>
-  <div class="device">${clip(g.slug, `${g.name} on a phone`)}</div>
+  <div class="device">${play(g)}</div>
   ${g.hero ? art(g.hero, "", heroSizes[g.hero], 'class="star" loading="lazy"') : art(`${g.slug}-icon`, "", [512, 512], 'class="star icon" loading="lazy"')}
 </div></li>`;
 
@@ -338,13 +341,13 @@ ${soon.length ? `<section class="band tight"><div class="wrap">
 
 const gamePage = (g: Game): Page => {
   const others = [...out, ...soon].filter((o) => o !== g).slice(0, 4);
-  const hero = `<div class="duo${g.hero ? "" : " iconic"}"><div class="device">${clip(g.slug, `${g.name} on a phone`)}</div>${
+  const hero = `<div class="duo${g.hero ? "" : " iconic"}"><div class="device">${play(g)}</div>${
     g.hero ? art(g.hero, "", heroSizes[g.hero], 'class="figure" fetchpriority="high"') : art(`${g.slug}-icon`, "", [512, 512], 'class="figure icon" fetchpriority="high"')
   }</div>`;
   const legal = (g.legal ?? []).map((l) => `<a href="/${g.slug}/${l}.html">${{ support: "Support", privacy: "Privacy policy", terms: "Terms" }[l]}</a>`);
   return {
     path: `/${g.slug}/`,
-    title: `${g.name} | A ${g.kind.toLowerCase()} game by OXA`.replace("A endless", "An endless"),
+    title: `${g.name} | ${/^[aeiou]/i.test(g.kind) ? "An" : "A"} ${g.kind.toLowerCase()} game by OXA`,
     description: `${g.line} ${g.price}`,
     image: `/art/${g.slug}-share.jpg`,
     attrs: `class="game" ${colors(g)}`,
@@ -357,7 +360,8 @@ const gamePage = (g: Game): Page => {
       description: g.about,
       image: `${SITE}/art/${g.slug}-icon.webp`,
       author: { "@type": "Organization", name: "OXA Developments", url: SITE },
-      ...(isOut(g) ? { offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, sameAs: [g.appStore, g.googlePlay].filter(Boolean) } : {}),
+      ...(isOut(g) ? { sameAs: [g.appStore, g.googlePlay].filter(Boolean) } : {}),
+      ...(isOut(g) && g.price.startsWith("Free") ? { offers: { "@type": "Offer", price: 0, priceCurrency: "USD" } } : {}),
     },
     body: `<section class="ghero"><div class="wrap">
   <div class="words">

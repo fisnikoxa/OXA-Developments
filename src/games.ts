@@ -1,6 +1,8 @@
 // Every game on the website. To add one: put its pictures in public/art and add an entry here.
 // The home page, the games page, the footer, the sitemap and the game's own page follow from it.
 
+import auto from "./auto.json";
+
 export interface Game {
   /** The address: oxadevelopments.com/<slug>/ */
   slug: string;
@@ -27,11 +29,13 @@ export interface Game {
   shots: number;
   /** The screenshot that sells it best on a tile. */
   tileShot: number;
+  /** False when there is no gameplay video in public/video. The first screenshot is shown instead. */
+  video?: boolean;
   /** True when public/<slug>/ holds support, privacy and terms pages. */
   legal?: ("support" | "privacy" | "terms")[];
 }
 
-export const games: Game[] = [
+const written: Game[] = [
   {
     slug: "golden-crust",
     name: "Golden Crust",
@@ -175,11 +179,20 @@ export const games: Game[] = [
   },
 ];
 
+// Store links and games that were found in the App Store by scripts/new-games.mjs.
+// To improve a game it added, move its entry from auto.json to the list above and edit it there.
+const links = auto.links as Record<string, Pick<Game, "appStore" | "googlePlay">>;
+const added = auto.games as Game[];
+export const games: Game[] = [...written.map((g) => ({ ...links[g.slug], ...g })), ...added.filter((a) => !written.some((g) => g.slug === a.slug))];
+
 export const isOut = (g: Game) => Boolean(g.appStore || g.googlePlay);
 export const out = games.filter(isOut);
 export const soon = games.filter((g) => !isOut(g));
 
 /** Shown in the footer and on the games page as soon as there is one. */
 export const socials: { name: string; url: string }[] = [
-  // { name: "TikTok", url: "https://www.tiktok.com/@..." },
+  { name: "TikTok", url: "https://www.tiktok.com/@oxadevelopmentsgaming" },
+  { name: "Instagram", url: "https://www.instagram.com/oxadevelopmentsgaming/" },
+  { name: "YouTube", url: "https://www.youtube.com/@oxadevelopments" },
+  { name: "X", url: "https://x.com/oxadevelopments" },
 ];
