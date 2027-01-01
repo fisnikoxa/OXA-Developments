@@ -1,55 +1,32 @@
-# OXA Developments v7
+# oxadevelopments.com
 
-## Project info
+Plain HTML pages written by Vite. No framework.
 
-**URL**: [Your Project URL Here]
+- `npm install`, then `npm run dev` to see the site at http://localhost:8080
+- `npm run build` writes the finished site to `dist`
 
-## How can I edit this code?
+## Add or change a game
 
-You can edit your application using your preferred IDE:
+Everything about a game is one entry in `src/games.ts`. Put its pictures in `public/art`:
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+| File | What |
+|---|---|
+| `<slug>-icon.webp` | App icon, 512 x 512 |
+| `<slug>-1.webp` and up | Screenshots, 640 wide |
+| `<slug>-wide.webp` | Banner, 1024 x 500 (only needed while it's "Coming soon") |
+| `<slug>-share.jpg` | Picture for shared links, 1200 x 630 |
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Gameplay goes in `public/video`: `<slug>.mp4` (480 x 1040, about 12 seconds, no sound, under 1 MB) and `<slug>.webp`, one still from it.
+It plays in the phones on the home page, the games page and the game's own page.
 
-# Step 3: Install the necessary dependencies.
-npm i
+When a game is released, add its `appStore` or `googlePlay` link. It then moves from "Coming soon" to "Out now" by itself.
+Social media links go in `socials`, at the bottom of the same file.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+## Don't break
 
-**Edit a file directly in GitHub**
+- `public/app-ads.txt`: AdMob and Unity Ads read it.
+- `public/<game>/privacy.html`, `support.html` and `terms.html`: the stores and the games link to them.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Deploy using your preferred platform (e.g., Vercel, Netlify, etc.).
-
-## Can I connect a custom domain?
-
-Yes, you can! Refer to your deployment platform's documentation for connecting a custom domain.
+Page texts and templates are in `src/pages.ts`, the look is in `src/style.css`, the service demos are in `src/main.ts`
+and the 3D opening is in `src/scene.ts` (`src/mark.json` is the outline of the OXA mark). The loading screen before it is in
+`src/load.ts`, with its HTML and styles in `src/pages.ts`.
