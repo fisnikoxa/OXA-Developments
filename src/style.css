@@ -1,5 +1,9 @@
 @import "@fontsource-variable/mona-sans/wdth.css";
 
+/* One page fades into the next */
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: .22s; }
+
 :root {
   color-scheme: light;
   --ink: #262826;
@@ -307,11 +311,6 @@ h4 { margin: 0; font: 750 clamp(24px, 2vw, 32px)/1.1 var(--head); font-stretch: 
 .head .wrap { display: grid; gap: 20px; padding-block: clamp(36px, 6vw, 88px) clamp(44px, 6.5vw, 96px); }
 .head h1 { max-width: 14ch; }
 .head .row { margin-top: 8px; }
-.withart { overflow: hidden; }
-.withart .wrap { grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; padding-bottom: 0; }
-.withart .wrap > div { display: grid; gap: 20px; padding-bottom: clamp(44px, 6.5vw, 96px); }
-.withart img { max-height: 400px; width: auto; margin-bottom: -14px; }
-.flip { transform: scaleX(-1); }
 .quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-bottom: 72px; }
 .quotes figure { display: flex; flex-direction: column; gap: 20px; }
 .quotes blockquote { font-size: clamp(20px, 1.7vw, 24px); line-height: 1.45; text-wrap: pretty; }
@@ -338,6 +337,23 @@ form .btn { justify-self: start; }
 .foot a { display: inline-block; padding-block: 5px; text-decoration: none; }
 .foot a:hover { text-decoration: underline; }
 .dark + .foot { border-top: 1px solid #fff3; }
+
+/* The top of the games page: the cast, and every game one tap away */
+.cast { overflow: hidden; }
+.cast .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 24px; padding-block: 0; min-height: min(560px, 74vh); }
+.cast .words { display: grid; gap: 20px; padding-block: 44px 56px; }
+.cast h1 { font-size: clamp(42px, 6.6vw, 100px); }
+.picks { display: grid; grid-template-columns: repeat(7, minmax(0, 76px)); gap: 12px; margin-top: 14px; }
+.picks a { position: relative; display: block; transition: transform .25s cubic-bezier(.2, 1.8, .4, 1); }
+.picks a:hover, .picks a:focus-visible { transform: translateY(-6px) scale(1.08); }
+.picks img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 23%; box-shadow: 0 12px 20px -10px #0007; }
+.picks span { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 14px; font-weight: 650; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.picks a:hover span, .picks a:focus-visible span { opacity: 1; }
+.crew { position: relative; align-self: end; aspect-ratio: 1.72; }
+.crew img { position: absolute; bottom: 0; width: auto; max-width: none; animation: rise .8s cubic-bezier(.2, 1.2, .4, 1) backwards; }
+.crew img:nth-child(1) { height: 78%; left: 0; animation-delay: .12s; }
+.crew img:nth-child(2) { height: 88%; left: 50%; margin-left: -19%; animation-delay: .04s; }
+.crew img:nth-child(3) { height: 84%; right: -3%; }
 
 @media (max-width: 1000px) {
   .service .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 72px 80px; gap: 36px; }
@@ -484,6 +500,12 @@ form .btn { justify-self: start; }
 
   .contact h2 { font-size: 44px; }
   .contact .split { gap: 24px; }
+  .cast .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 8px; }
+  .cast .words { padding-block: 24px 8px; gap: 12px; }
+  .cast h1 { font-size: 48px; }
+  .picks { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; margin-top: 6px; }
+  .picks span { display: none; }
+  .crew { max-height: 220px; }
   .tile { height: 300px; }
   .ghero .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 0; }
   .ghero .words { padding-block: 14px 8px; gap: 14px; justify-items: center; text-align: center; }
@@ -497,9 +519,6 @@ form .btn { justify-self: start; }
   .duo .icon { width: 42%; }
   .stores .btn { width: 100%; }
   .icons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .withart .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .withart .wrap > div { padding-bottom: 0; }
-  .withart img { max-height: 240px; justify-self: end; }
   form .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {

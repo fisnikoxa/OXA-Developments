@@ -39,15 +39,16 @@ const sitemap: Plugin = {
   },
 };
 
-// The home page asks for the 3D code and the font right away, so the loading screen is over sooner.
+// Every page asks for its font right away, so the letters never change while you look at them.
+// The home page also asks for the 3D code, so the loading screen is over sooner.
 const openingFirst: Plugin = {
   name: "opening-first",
   transformIndexHtml: {
     order: "post",
     handler(_html, ctx) {
-      if (!ctx.bundle || ctx.path !== "/index.html") return;
+      if (!ctx.bundle) return;
       const find = (test: RegExp) => Object.keys(ctx.bundle!).find((f) => test.test(f));
-      const scene = find(/scene-.*\.js$/), font = find(/mona-sans-latin-wdth-normal.*\.woff2$/);
+      const scene = ctx.path === "/index.html" && find(/scene-.*\.js$/), font = find(/mona-sans-latin-wdth-normal.*\.woff2$/);
       return [
         ...(scene ? [{ tag: "link", attrs: { rel: "modulepreload", href: `/${scene}` }, injectTo: "head" as const }] : []),
         ...(font ? [{ tag: "link", attrs: { rel: "preload", as: "font", type: "font/woff2", crossorigin: "", href: `/${font}` }, injectTo: "head" as const }] : []),

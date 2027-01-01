@@ -1,4 +1,3 @@
-import "./style.css";
 import { covered, loadingScreen } from "./load";
 
 const $$ = <T extends Element = HTMLElement>(q: string, from: ParentNode = document) => [...from.querySelectorAll<T>(q)];

@@ -84,7 +84,7 @@ const nav = (path: string) => {
   const link = (to: string, text: string, on: boolean) => `<a href="${to}"${on ? ' aria-current="page"' : ""}>${text}</a>`;
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-  <a class="mark" href="/" aria-label="OXA home"><svg viewBox="0 0 1785 2048" aria-hidden="true"><use href="/oxa-mark.svg#m"/></svg><span>OXA</span></a>
+  <a class="mark" href="/" aria-label="OXA home"><svg width="35" height="40" viewBox="0 0 1785 2048" aria-hidden="true"><use href="/oxa-mark.svg#m"/></svg><span>OXA</span></a>
   <nav aria-label="Main"><a href="/#services">Services</a>${link("/games/", "Games", path === "/games/" || games.some((g) => path === `/${g.slug}/`))}<a class="wide" href="/#clients">Clients</a><a class="btn small" href="/#contact">Start a project</a></nav>
 </div></header>`;
 };
@@ -141,6 +141,7 @@ const layout = (p: Page) => `<!doctype html>
 <link rel="icon" type="image/png" href="/oxa-logo.png" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" href="/oxa-logo-light.png" media="(prefers-color-scheme: dark)">
 ${p.jsonLd ? `<script type="application/ld+json">${JSON.stringify(p.jsonLd).replace(/</g, "\\u003c")}</script>` : ""}
+<link rel="stylesheet" href="/src/style.css">
 ${p.path === "/" ? loadHead : ""}
 <script type="module" src="/src/main.ts"></script>
 </head>
@@ -319,10 +320,11 @@ const gamesPage: Page = {
   path: "/games/",
   title: "Games | OXA",
   description: `All the games made by OXA: ${games.map((g) => g.name).join(", ")}.`,
-  body: `<section class="head withart"><div class="wrap">
-  <div><h1>Our games</h1>
-  <p class="lead">Short levels, easy controls, free to play. Pick one and have a go.</p></div>
-  ${art("mabel-point", "", heroSizes["mabel-point"], 'class="flip"')}
+  body: `<section class="head cast"><div class="wrap">
+  <div class="words"><h1>Our games</h1>
+  <p class="lead">Short levels, easy controls, free to play. Pick one and have a go.</p>
+  <ul class="picks">${[...out, ...soon].map((g) => `<li><a href="/${g.slug}/">${art(`${g.slug}-icon`, g.name, [512, 512])}<span aria-hidden="true">${esc(g.name)}</span></a></li>`).join("")}</ul></div>
+  <div class="crew">${art("gull", "", heroSizes.gull)}${art("tuck-cheer", "", heroSizes["tuck-cheer"])}${art("mabel-cheer", "", heroSizes["mabel-cheer"], 'fetchpriority="high"')}</div>
 </div></section>
 <section class="band first"><div class="wrap">
   <h2>Out now</h2>
