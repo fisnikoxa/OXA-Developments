@@ -15,7 +15,13 @@
   --head: "Mona Sans Variable", "Arial Black", Arial, sans-serif;
   --text: "Mona Sans Variable", system-ui, sans-serif;
   --gut: max(5vw, 18px);
+  /* The height that is always visible, and the height the pinned opening covers */
+  --vh: 100vh;
+  --full: var(--vh);
 }
+@supports (height: 100svh) { :root { --vh: 100svh; } }
+/* A phone browser's bars shrink while you scroll and uncover more of the page, so there the opening reaches past the bottom edge. */
+@supports (height: 100lvh) { @media (hover: none) and (pointer: coarse) { :root { --spare: 80px; --full: calc(100lvh + var(--spare)); } } }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 0; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 var(--text); overflow-x: clip; }
@@ -77,12 +83,14 @@ a { color: inherit; text-underline-offset: 3px; }
 @keyframes drop { from { transform: translateY(-100%); opacity: 0; } }
 @keyframes lift { from { transform: translateY(46px); opacity: 0; } }
 /* While the 3D runs, the opening is pinned and its last frame is the start of the services */
-.fly { height: 230vh; height: 230svh; }
-.fly .pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; }
-.fly .intro { position: absolute; inset: 0; display: grid; align-content: center; padding-block: 72px 0; opacity: clamp(0, calc((var(--p, 0) - .7) * 9), 1); visibility: hidden; }
+.fly { height: calc(var(--full) + 1.3 * var(--vh)); }
+.fly .pin { position: sticky; top: 0; height: var(--full); min-height: 560px; overflow: hidden; }
+.fly .view { height: 100%; }
+.fly .view .wrap { height: var(--vh); min-height: inherit; }
+.fly .intro { position: absolute; inset: 0; display: grid; align-content: center; padding-block: 72px var(--spare, 0px); opacity: clamp(0, calc((var(--p, 0) - .7) * 9), 1); visibility: hidden; }
 .fly[style*="--p: 0.7"] .intro, .fly[style*="--p: 0.8"] .intro, .fly[style*="--p: 0.9"] .intro, .fly[style*="--p: 1"] .intro { visibility: visible; }
 .open > .spot { position: absolute; bottom: 90vh; bottom: 90svh; }
-.fly > .spot { bottom: 100vh; bottom: 100svh; }
+.fly > .spot { bottom: var(--full); }
 .head, .ghero, .shots { margin-top: -1px; }
 
 /* Services */
@@ -92,6 +100,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .intro a { display: block; border-top: 2px solid #fff; padding-top: 16px; text-decoration: none; font: 650 clamp(18px, 1.7vw, 25px)/1.2 var(--head); }
 .intro a:hover { color: var(--sun); border-color: var(--sun); }
 .stack { background: var(--ink); }
+.fly + .stack { margin-top: calc(-1 * var(--spare, 0px)); }
 .spot { display: block; }
 .service { background: var(--c); color: var(--on); border-radius: clamp(28px, 3.4vw, 56px) clamp(28px, 3.4vw, 56px) 0 0; margin-top: -1px; overflow-x: clip; scroll-margin-top: 0; }
 .service .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(32px, 4.5vw, 80px); align-items: center; padding-block: 112px 64px; min-height: 100vh; min-height: 100svh; }
@@ -99,7 +108,8 @@ a { color: inherit; text-underline-offset: 3px; }
 .about-it { display: grid; gap: 22px; }
 .about-it ul { display: grid; margin-top: 6px; }
 .about-it li { border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); padding-block: 12px; font-weight: 600; }
-.service { position: sticky; top: var(--stop, 0px); }
+/* A panel taller than the screen (--tall is its height) first scrolls to its end. This uses the height that never changes, so panels don't jump when a phone's bars move. */
+.service { position: sticky; top: min(0px, var(--vh) - var(--tall, 0px)); }
 .pick { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 99px; background: color-mix(in srgb, var(--on) 12%, transparent); justify-self: start; }
 .pick button { min-height: 44px; padding: 8px 20px; border: 0; border-radius: 99px; background: none; color: inherit; font: 600 16px/1.2 var(--text); cursor: pointer; }
 .pick button[aria-pressed=true] { background: var(--on); color: var(--c); }
@@ -388,7 +398,9 @@ form .btn { justify-self: start; }
   .say-it { width: 100%; padding-top: clamp(84px, 12svh, 150px); gap: 16px; }
   .say-it h1 { max-width: 11ch; }
   .fallback { right: 18%; top: 56%; height: 42%; }
-  .fly { height: 200vh; height: 200svh; }
+  .fly { height: calc(var(--full) + var(--vh)); }
+  /* The words fade where they stand, before the header or the mark can run into them */
+  .fly .say-it { opacity: calc(1 - var(--p, 0) * 6); transform: none; }
 }
 @media (max-width: 620px) {
   .clients { justify-content: flex-start; }
@@ -453,7 +465,8 @@ form .btn { justify-self: start; }
   .wire-demo .row { flex-wrap: nowrap; gap: 14px; }
   .wire-demo .row .btn { flex: none; padding-inline: 20px; }
   .wire-demo .hint { font-size: 15px; line-height: 1.35; }
-  .step { width: 46%; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; padding: 10px; border-radius: 16px; }
+  /* Swiping up or down over a step scrolls the page; sideways still drags it */
+  .step { touch-action: pan-y; width: 46%; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; padding: 10px; border-radius: 16px; }
   .step i { width: 34px; height: 34px; border-radius: 10px; }
   .step i::after { width: 8px; height: 14px; }
   .step b { font-size: 15px; }

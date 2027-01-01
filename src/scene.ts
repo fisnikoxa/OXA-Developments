@@ -206,11 +206,16 @@ export async function start(canvas: HTMLCanvasElement, section: HTMLElement, pro
   const words = section.querySelector<HTMLElement>(".say-it")!;
   let quality = 1, w = 0, h = 0, wide = true, top = 0, tall = 0;
   const size = () => {
-    w = canvas.clientWidth; h = canvas.clientHeight;
+    // The scene is laid out for the part of the screen that is always visible (h).
+    // On phones the canvas goes on below it, for when the browser's bars shrink; the camera just sees further down there.
+    const all = canvas.clientHeight;
+    w = canvas.clientWidth; h = Math.min(all, words.parentElement!.offsetHeight);
     wide = w / h > 1.05;
-    renderer.setPixelRatio(Math.max(1, Math.min(devicePixelRatio, wide ? 1.75 : 1.9) * quality));
-    renderer.setSize(w, h, false);
+    renderer.setPixelRatio(Math.max(1, Math.min(devicePixelRatio, wide ? 1.75 : 1.7) * quality));
+    renderer.setSize(w, all, false);
     camera.aspect = w / h;
+    if (all > h) camera.setViewOffset(w, h, 0, 0, w, all);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
     tall = canvas.parentElement!.offsetHeight;
     // Where the words end, as a share of the height: on upright screens the mark hangs below them.
@@ -226,18 +231,33 @@ export async function start(canvas: HTMLCanvasElement, section: HTMLElement, pro
   const place = (r: DOMRect) => {
     const c = canvas.getBoundingClientRect();
     const k = 2 * Math.tan((camera.fov * Math.PI) / 360);
-    const s0 = ((r.height / 2.1) * k) / c.height;
+    const s0 = ((r.height / 2.1) * k) / h;
     const s = (s0 * 6.5) / (1 + 0.15 * s0);
     const seen = k * (6.5 - 0.15 * s);
-    return { s, x: ((r.left + r.width / 2 - c.left) / c.width - 0.5) * seen * camera.aspect, y: (0.5 - (r.top + r.height / 2 - c.top) / c.height) * seen };
+    return { s, x: ((r.left + r.width / 2 - c.left) / c.width - 0.5) * seen * camera.aspect, y: (0.5 - (r.top + r.height / 2 - c.top) / h) * seen };
   };
   /** Shoots a little past its mark and settles. */
   const pop = (x: number) => { const t = clamp(x) - 1; return 1 + 2.4 * t * t * t + 1.4 * t * t; };
 
+  const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
+  let p = 0, before = 0, rolling = false, shown = true, dark = false;
+
   function frame(ms: number) {
     const t = ms / 1000;
     const room = section.offsetHeight - tall;
-    const p = still || room < 50 ? 0 : Math.min(1, Math.max(0, -section.getBoundingClientRect().top / room));
+    const aim = still || room < 50 ? 0 : clamp(-section.getBoundingClientRect().top / room);
+    // A finger moves the page in uneven steps: on touch screens the camera glides after it.
+    const follow = touch && ms > before ? 1 - Math.exp((before - ms) / 55) : 1;
+    before = ms;
+    p = Math.abs(aim - p) < 0.0015 ? aim : p + (aim - p) * follow;
+    rolling = p !== aim;
+    section.style.setProperty("--p", p.toFixed(3));
+    words.style.visibility = p > 0.34 ? "hidden" : "";
+    if (p > 0.72 !== dark) { dark = !dark; dispatchEvent(new Event("bar")); }
+    // On phones the clip stands still during the flight, and once the next screen covers the mark nothing is drawn.
+    const show = touch ? p < 0.04 : p < 0.85;
+    if (show !== shown) { shown = show; videos.forEach((x) => (show ? x.play().catch(() => undefined) : x.pause())); }
+    if (p > 0.85) return;
     const fly = ease(Math.min(1, p / 0.8));
     // First a slow lean, then the swing into place
     const go = begin ? clamp(t / 1.5) : 1;
@@ -280,7 +300,6 @@ export async function start(canvas: HTMLCanvasElement, section: HTMLElement, pro
     camera.position.set(from.x + (goal.x - from.x) * near, from.y + (goal.y - from.y) * near, from.z + (goal.z - from.z) * near);
     look.set(camera.position.x * near, camera.position.y * near, camera.position.z - 6);
     camera.lookAt(look);
-    section.style.setProperty("--p", p.toFixed(3));
     renderer.render(scene, camera);
   }
 
@@ -293,7 +312,8 @@ export async function start(canvas: HTMLCanvasElement, section: HTMLElement, pro
     last = ms;
     if (took < 200 && ++seen > 30) {
       if (took > 24) slow++;
-      if (seen >= 90) { if (slow > 30 && quality > 0.5) { quality *= 0.75; size(); } seen = slow = 0; }
+      // Never in the middle of a scroll: changing the size makes the picture skip.
+      if (seen >= 90 && !rolling) { if (slow > seen / 3 && quality > (touch ? 0.8 : 0.5)) { quality *= 0.75; size(); } seen = slow = 0; }
     }
     frame(ms - t0);
   };
@@ -317,7 +337,7 @@ export async function start(canvas: HTMLCanvasElement, section: HTMLElement, pro
     // Nothing runs while the opening is off screen.
     new IntersectionObserver(([e]) => {
       renderer.setAnimationLoop(e.isIntersecting ? loop : null);
-      videos.forEach((x) => (e.isIntersecting ? x.play().catch(() => undefined) : x.pause()));
+      videos.forEach((x) => (e.isIntersecting && shown ? x.play().catch(() => undefined) : x.pause()));
     }).observe(section);
   };
 }

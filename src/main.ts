@@ -131,13 +131,11 @@ for (const demo of $$('[data-demo="site"]')) {
   }, { threshold: 0.6 }).observe(rail);
 }
 
-// Each service panel stays put while the next one slides over it. A panel taller than the screen first scrolls to its end.
+// Each service panel stays put while the next one slides over it. The styles need its height to know where it stops.
 const panels = $$(".service");
 if (panels.length && !still) {
-  const settle = () => panels.forEach((p) => p.style.setProperty("--stop", `${Math.min(0, innerHeight - p.offsetHeight)}px`));
-  const sized = new ResizeObserver(settle);
+  const sized = new ResizeObserver(() => panels.forEach((p) => p.style.setProperty("--tall", `${p.offsetHeight}px`)));
   panels.forEach((p) => sized.observe(p));
-  addEventListener("resize", settle);
 }
 
 // Apps: the same app on both phones
