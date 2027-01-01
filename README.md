@@ -12,6 +12,12 @@ a page for a new game, made from its App Store text and pictures, or the store l
 It finds Google Play versions too, as long as the package name is the same as on the App Store.
 To run it right away: GitHub, Actions, New games, Run workflow. What it added is in `src/auto.json`.
 
+## Privacy, support and terms for new games
+
+`public/games/` has one shared page of each, for any OXA game made from the template:
+`oxadevelopments.com/games/privacy.html`, `/games/support.html` and `/games/terms.html`.
+A game that handles data in another way needs its own pages in `public/<game>/`.
+
 ## Add or change a game by hand
 
 Everything about a game is one entry in `src/games.ts`. Put its pictures in `public/art`:
